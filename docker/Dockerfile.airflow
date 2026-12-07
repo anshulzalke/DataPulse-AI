@@ -1,0 +1,21 @@
+FROM apache/airflow:2.10.3-python3.11
+
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+USER airflow
+
+# Install ETL dependencies without overriding Airflow's pinned SQLAlchemy/FastAPI constraints
+RUN pip install --no-cache-dir \
+    tenacity==9.0.0 \
+    pydantic-settings==2.6.1 \
+    python-dotenv==1.0.1 \
+    psycopg2-binary==2.9.10
+
+ENV PYTHONPATH=/opt/airflow
+
+COPY --chown=airflow:root airflow/dags /opt/airflow/dags
+COPY --chown=airflow:root etl /opt/airflow/etl
+COPY --chown=airflow:root data /opt/airflow/data
